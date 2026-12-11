@@ -357,7 +357,8 @@ function computeAll(){
 const loggedDay = k => S.income.some(e=>e.date===k)||S.out.some(e=>e.date===k)||S.off.includes(k);
 function streak(){ let k=todayKey(),n=0; if(!loggedDay(k)) k=addDays(k,-1); while(loggedDay(k)){n++;k=addDays(k,-1);} return n; }
 const spentFrom = (pile,from='0000',to='9999') => S.out.filter(e=>e.pile===pile&&e.date>=from&&e.date<=to).reduce((a,e)=>a+e.amount,0);
-function onHand(calc,pile){ let x=0; Object.values(calc.byDay).forEach(d=>x+= pile==='tax' ? (d.tax||0) : (d.alloc[pile]||0)); return x-spentFrom(pile); }
+// only spending since the split start counts, so "Start fresh" doesn't leave piles in the minus from old spending
+function onHand(calc,pile){ let x=0; Object.values(calc.byDay).forEach(d=>x+= pile==='tax' ? (d.tax||0) : (d.alloc[pile]||0)); return x-spentFrom(pile,firstDay()); }
 
 /* ---------- actions ---------- */
 function bump(n){ const el=document.getElementById('inAmt'); el.value = r2((parseFloat(el.value)||0)+n); }
@@ -468,7 +469,9 @@ function planDel(dow,i){ const p=planOf(dow).map(b=>b.slice()); p.splice(i,1); S
   const ws=weekStart(todayKey()); Object.keys(S.checks).forEach(k=>{ if(k<ws||parseKey(k).getDay()!==dow) return; S.checks[k]=S.checks[k].filter(x=>x!==i).map(x=>x>i?x-1:x); });
   save(); render(); }
 function planCopy(dow){ if(!confirm(t('copyq',DAYS()[dow]))) return; for(let d=0;d<7;d++) S.plan[d]=planOf(dow).map(b=>b.slice()); save(); toast(t('copied')); render(); }
-function minutesList(list){ const out=[]; let prev=-1; list.forEach(b=>{ const [h,m]=String(b[0]).replace(/[^0-9:]/g,'').split(':').map(Number); let v=((h||0)%12)*60+(m||0); while(v<=prev) v+=720; out.push(v); prev=v; }); return out; }
+// plan times are usually 12-hour (7:00, 1:00); 24-hour (15:00) and am/pm (3:00 pm, 3 p. m.) are read as written
+function minutesList(list){ const out=[]; let prev=-1; list.forEach(b=>{ const s=String(b[0]).toLowerCase(), pm=/p/.test(s), am=/a/.test(s); let [h,m]=s.replace(/[^0-9:]/g,'').split(':').map(Number); h=h||0; m=m||0;
+  if(pm&&h<12) h+=12; if(am&&h===12) h=0; const exact=pm||am||h>12; let v=exact?h*60+m:(h%12)*60+m; while(v<=prev) v+=exact?1440:720; out.push(v); prev=v; }); return out; }
 
 function buddySVG(size, mood){
   const L = 'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
