@@ -90,6 +90,21 @@ async def main():
           const inp={files:[new File([JSON.stringify(d)],'b.json')],value:'x'}; importData(inp);
           setTimeout(()=>{ const ok=S.piles[0].id==='p1x'&&S.piles[0].monthly===900&&S.income.length===1&&S.income[0].amount===100&&S.taxPct===0&&S.plan[1].length===1&&inp.value==='';
             S=JSON.parse(keep); save(); render(); done(ok); },300); })""")
+        r['share_card_week_stats']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S);
+          S.income=[{id:'s1',date:todayKey(),amount:120,source:'X'}]; S.out=[]; S.off=[]; const st=weekStats();
+          const ok=st.days===1&&st.earned===120&&st.streak===1&&st.pct>=0&&st.pct<=100&&st.nBadges===7;
+          S=JSON.parse(keep); save(); render(); return ok; })()""")
+        r['share_card_png_amounts_off']= await pg.evaluate("""(async()=>{ tab='week'; render();
+          const sw=document.getElementById('shAmt'); if(!sw||sw.checked) return false;
+          await makeCard(); const ok=!!cardBlob&&cardBlob.type==='image/png'&&cardBlob.size>5000&&!!document.querySelector('#cardBox img')&&!!document.querySelector('[onclick="shareCardNow()"]');
+          const said=[]; const c=document.createElement('canvas'); const ctx=c.getContext('2d'); const f=ctx.fillText; CanvasRenderingContext2D.prototype.fillText=function(t,...a){ said.push(String(t)); return f.call(this,t,...a); };
+          drawCard(document.createElement('canvas'),weekStats()); CanvasRenderingContext2D.prototype.fillText=f;
+          return ok&&said.length>5&&!said.some(t=>t.includes('$')); })()""")
+        r['share_card_switch_keeps_page']= await pg.evaluate("""(()=>{ const sw=document.getElementById('shAmt'); sw.checked=true; sw.dispatchEvent(new Event('change'));
+          const ok=document.getElementById('shAmt')===sw&&shareAmts===true&&cardBlob===null&&!document.querySelector('#cardBox img');
+          sw.checked=false; sw.dispatchEvent(new Event('change')); return ok&&shareAmts===false; })()""")
+        r['share_card_both_languages']= await pg.evaluate("['shareCardT','showAmts','makeCard','shareCardB','cardWeek','cardStreak','cardStreak1','cardStart','cardLevel','cardDays','cardBills','cardBillsM','cardBadges','cardOf','cardEarned','cardFoot','cardFail','cardAlt'].every(k=>T.en[k]&&T.es[k])")
+        r['share_card_switch_easy_to_tap']= await pg.evaluate("(()=>{ tab='week'; render(); const l=document.getElementById('shAmt').closest('label'); return parseInt(l.style.minHeight)>=44; })()")
         r['install_tip_both_languages']= await pg.evaluate("T.en.installTxt.includes('own copy') && T.es.installTxt.includes('propia copia')")
         await pg.evaluate("setLang('es');tab='today';render()")
         for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
