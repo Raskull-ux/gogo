@@ -154,7 +154,7 @@ details.adv .card{margin-top:6px}
 /* GoGo: your life, babysat. Free. Everything stays on this phone. */
 const KEY = 'gogo1';
 const DEFAULTS = {
-  v:3, setupDone:false, picked:false, lang:'en', name:'', mode:'daily', taxOn:false, state:'',
+  v:4, setupDone:false, picked:false, lang:'en', name:'', mode:'daily', taxOn:false, state:'',
   sources:['DoorDash','Uber Eats','Spark','Other'],
   piles:[{id:'p1',name:'Rent or mortgage',monthly:900},{id:'p2',name:'Gas',monthly:400},{id:'p3',name:'Phone and bills',monthly:250},{id:'p4',name:'Food',monthly:300},{id:'yours',name:'Spending money',monthly:0}],
   bonusFirst:0, debt:{name:'',owed:0}, goals:[], goalLog:[],
@@ -163,7 +163,7 @@ const DEFAULTS = {
 };
 let S = load();
 function migrate(){ let ch=false; if((S.v||1) < 2){ S.v = 2; S.picked = !!S.setupDone; S.goals = S.goals||[]; S.goalLog = S.goalLog||[]; ch=true; }
-  if(S.v >= 3){ if(ch) save(); return; } S.v = 3; S.bonusFirst = 0; S.mode = (S.dayTargets||[]).every(x=>!x) ? 'paycheck' : 'daily';
+  if(S.v >= 3){ if(S.v < 4){ S.v = 4; ch = true; } if(ch) save(); return; } S.v = 4; S.bonusFirst = 0; S.mode = (S.dayTargets||[]).every(x=>!x) ? 'paycheck' : 'daily';
   S.piles.forEach(p=>{ if(p.monthly==null) p.monthly = Math.round((p.daily||0)*30.4); });
   const l = S.piles[S.piles.length-1]; if(l){ l.monthly = 0; if(/^(yours|tuyo)$/i.test(l.name)) l.name = S.lang==='es' ? 'Para gastar' : 'Spending money'; }
   S.taxOn = S.taxPct > 0; save(); }
@@ -175,6 +175,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ t
 /* ---------- words (English / Español) ---------- */
 const T = {
 en:{
+  hrsPh:'Hours', hrsL:'Hours worked (optional)', hrsBad:'Hours should be more than 0 and no more than 24.', perHr:'{0}/hr', hrsShort:'{0}h', mPerHr:'Per hour: {0} ({1} hours logged)',
   today:'Today', plan:'Plan', week:'Week', log:'Log', setup:'Setup',
   goal:'goal', dayoff:'day off', paymode:'paychecks', sday:"{0}'s day",
   moneyin:'💰 Money in', amount:'Amount', add:'Add', todayList:'Today', clear:'Clear',
@@ -209,6 +210,7 @@ en:{
   setAside:'Set aside {0} · Spent {1}', left:'left {0}', over:'over {0}', overHint:' · spent {0} more than you set aside', whereWent:'Where money went this week', notag:'(no tag)', tagsT:'Spending tags', tagsHint:'Separate with commas. A tag with the same name as a pile comes out of that pile; anything else comes out of your last pile.', spentToday:'Spent today {0}', outToday:'Out today', saHint:"Set aside = what your logged earnings put in that pile this week.", inpile:'Saved so far {0}', lvl:'Level', lvlUp:'🎉 LEVEL UP! You are level {0}', goalToast:'🎯 Goal hit! Nice.', quests:'⚡ Daily quests', q1:'Log your money', q2:'Hit your daily goal', q2b:'Check off 1 plan item', q3:'Check off 3 plan items', badges:'🏅 Badges', bdg1:'3-day streak', bdg2:'7-day streak', bdg3:'First $100 day', bdg4:'Goal crusher', bdg5:'$1,000 earned', bdg6:'Planner', bdg7:'Saver', tagline:'Your life, babysat.', fillingM:'{0} still needed this month', totals:'Totals', spendHint:'Gets whatever is left. This one is yours to spend.', perMonth:'Per month', dueDayH:'Due day', paidHow:'How do you get paid?', payDaily:'Day to day (gig, tips)', payCheck:'Paychecks', payHintD:'Your piles fill a little every day you work.', payHintP:'Each paycheck fills your piles for the month, top to bottom. The rest goes to Spending money.', taxT:'Taxes (optional)', taxOnB:'Set aside for taxes', taxOffB:'No taxes', stateT:'Pick your state', taxEst:'About {0}%: roughly 12% federal plus your state. Change the number if you know better.', taxOffHint:'Only for gig or self-employed money where nobody takes tax out for you. Skip it if you get a regular paycheck.', srcAdd:'New', srcPrompt:'Name of the job or where the money comes from', debtAdv:'Track a debt (optional)', tapHint:'Tap to edit', taxes:'Taxes', taxPct:'Taxes set aside %', taxHint:'Taken off every dollar before the piles. A rough cushion, not tax advice. 0 = off.', dueT:'Due dates (optional)', dueHint:'Day of the month and the amount. Today shows how close each pile is.', dueDay:'Day', monthly:'Amount', comingUp:'📅 Coming up', dueIn:'due {0} · in {1}d', dueToday:'DUE TODAY', haveOf:'You have {0} of {1}', fxT:'Look', fxFull:'Light', fxClean:'Dark', bootT:'Boot screen', bootOnce:'Once', bootAll:'Every time', undoB:'UNDO', undone:'Undone', monthB:'Month', weekB:'Week', mEarned:'Earned', mDays:'{0} days logged', mAvg:'Average per day: {0}', mBySource:'By source', mSpent:'Spent', mTaxes:'Taxes set aside', mBest:'Best day: {0} ({1})', csvB:'Save spreadsheet (CSV)', advanced:'Advanced', tagOpt:'Add a tag (optional)', pileT:'Comes out of', guideLink:'How to use GoGo (guide)', paidoff:'PAID OFF', badDate:'Pick a real date (not in the future, within the last year).', delPileQ:'Delete this pile? Money you spent from it moves to your last pile.', delGoalQ:'Delete this goal and its saved amount?', bkNudge:'Save a backup so you never lose your numbers.', bkGo:'Backup', shareT:'Share GoGo', shareBtn:'Send GoGo to a friend', shareTxt:'GoGo: free app that splits your money into piles every night and keeps your day on a plan. No account, stays on your phone.', linkcopied:'Link copied', installT:'Put it on your home screen', installTxt:'Do this before you set up: on iPhone the home screen icon keeps its own copy of your numbers, apart from Safari. iPhone: open in Safari, tap Share, then Add to Home Screen. Android: Chrome menu, then Install app or Add to Home screen.', saveFail:'Could not save on this phone. Storage may be full or turned off.', goalUndone:'Taken back out', dateL:'Date', timeL:'Time', whatL:'What', removeL:'Remove', prevM:'Previous month', nextM:'Next month', days7:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 },
 es:{
+  hrsPh:'Horas', hrsL:'Horas trabajadas (opcional)', hrsBad:'Las horas deben ser más de 0 y no más de 24.', perHr:'{0}/h', hrsShort:'{0} h', mPerHr:'Por hora: {0} ({1} horas registradas)',
   today:'Hoy', plan:'Plan', week:'Semana', log:'Registro', setup:'Ajustes',
   goal:'meta', dayoff:'día libre', paymode:'cheques', sday:'El día de {0}',
   moneyin:'💰 Dinero que entra', amount:'Cantidad', add:'Añadir', todayList:'Hoy', clear:'Borrar',
@@ -313,16 +315,18 @@ function saveEdit(){
   const {kind,id} = editing; const e = S[kind].find(x=>x.id===id); if(!e) return;
   const amt = parseFloat(document.getElementById('edAmt').value); if(!(amt>0)) return toast(t('enter'));
   const nd = document.getElementById('edDate').value || e.date; if(!dateOK(nd)) return toast(t('badDate'));
+  const eh = kind==='income' ? readHrs(document.getElementById('edHrs')) : null; if(eh===false) return toast(t('hrsBad'));
   if(kind==='out' && e.debt) S.debt.owed = r2(S.debt.owed + e.amount);
   e.amount = r2(amt); e.date = nd;
   if(kind==='out'){ e.pile=document.getElementById('edPile').value; e.note=document.getElementById('edNote').value.trim(); if(e.debt) S.debt.owed = r2(S.debt.owed - e.amount); }
-  else e.source = document.getElementById('edSrc').value;
+  else { e.source = document.getElementById('edSrc').value; if(eh) e.hrs = eh; else delete e.hrs; }
   editing = null; save(); toast(t('saved')); render();
 }
 function editForm(kind,e){
   return `<div class="card" style="margin:8px 0;border-color:var(--green2)">
     <div class="grid2"><input id="edAmt" type="number" inputmode="decimal" value="${e.amount}" aria-label="${t('amount')}"><input id="edDate" type="date" value="${e.date}" aria-label="${t('dateL')}"></div>
-    ${kind==='income' ? `<select id="edSrc" style="margin-top:8px">${[...new Set([...S.sources, e.source])].map(x=>`<option ${x===e.source?'selected':''}>${esc(x)}</option>`).join('')}</select>` : `
+    ${kind==='income' ? `<select id="edSrc" style="margin-top:8px">${[...new Set([...S.sources, e.source])].map(x=>`<option ${x===e.source?'selected':''}>${esc(x)}</option>`).join('')}</select>
+    <input id="edHrs" type="number" inputmode="decimal" step="0.25" min="0" max="24" style="margin-top:8px" value="${e.hrs||''}" placeholder="${t('hrsL')}" aria-label="${t('hrsL')}">` : `
     <div style="margin-top:8px"><select id="edPile">${outPiles().map(p=>`<option value="${p.id}" ${p.id===e.pile?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
     <input id="edNote" style="margin-top:8px" value="${esc(e.note||'')}" placeholder="${t('whatfor')}">`}
     <div class="grid2" style="margin-top:8px"><button class="btn" onclick="saveEdit()">${t('save')}</button><button class="btn ghost" onclick="editing=null;render()">${t('cancel')}</button></div>
@@ -364,11 +368,16 @@ function bump(n){ const el=document.getElementById('inAmt'); el.value = r2((pars
 function addIncome(){
   const amt=parseFloat(document.getElementById('inAmt').value); if(!(amt>0)) return toast(t('enter'));
   const dt=document.getElementById('inDate').value||logDay(); if(!dateOK(dt)) return toast(t('badDate'));
+  const hi=document.getElementById('inHrs'), hrs=readHrs(hi); if(hrs===false) return toast(t('hrsBad'));
   const xb=levelOf(xpTotal()).lv, eb=S.income.filter(e=>e.date===dt).reduce((a,e)=>a+e.amount,0), tg=S.dayTargets[parseKey(dt).getDay()]||0;
-  const nid=uid(); S.income.push({id:nid,date:dt,amount:r2(amt),source:src||S.sources[0]||'Other'});
+  const nid=uid(); S.income.push({id:nid,date:dt,amount:r2(amt),source:src||S.sources[0]||'Other',...(hrs?{hrs}:{})});
   const xa=levelOf(xpTotal()).lv, hit=tg>0&&eb<tg&&eb+amt>=tg; burst(hit||xa>xb?['🎉','🪙','⭐','💰','✨']:['💰','🪙'], hit||xa>xb?22:9);
-  document.getElementById('inAmt').value=''; save(); toast(xa>xb?t('lvlUp',xa):hit?t('goalToast'):t('logged','+'+$(amt)),()=>undoEntry('income',nid)); render();
+  document.getElementById('inAmt').value=''; if(hi) hi.value=''; save(); toast(xa>xb?t('lvlUp',xa):hit?t('goalToast'):t('logged','+'+$(amt)),()=>undoEntry('income',nid)); render();
 }
+// Optional hours on a money-in entry. Blank = no hours (null). A bad number = false, so the caller can say so.
+function readHrs(el){ const v=el?String(el.value).trim():''; if(!v) return null; const h=+v; return (h>0&&h<=24) ? Math.round(h*100)/100 : false; }
+// Dollars per hour from only the entries that have hours, so days without hours don't drag it down.
+function perHour(list){ const w=list.filter(e=>e.hrs>0), h=w.reduce((a,e)=>a+e.hrs,0); return h>0 ? {rate:w.reduce((a,e)=>a+e.amount,0)/h, hrs:Math.round(h*100)/100} : null; }
 function addOut(){
   const amt=parseFloat(document.getElementById('outAmt').value); if(!(amt>0)) return toast(t('enter'));
   const box=document.getElementById('outDebt'); const isDebt=box&&box.checked;
@@ -400,10 +409,10 @@ function viewMonth(calc){
   const dk=Object.keys(byDay), best=dk.slice().sort((x,y)=>byDay[y]-byDay[x])[0];
   let tax=0; for(let k=a;k<=b;k=addDays(k,1)){ const d=calc.byDay[k]; if(d) tax+=d.tax||0; }
   const label=d0.toLocaleDateString(S.lang==='es'?'es-US':'en-US',{month:'long',year:'numeric'});
-  const sk=Object.keys(bySrc).sort((x,y)=>bySrc[y]-bySrc[x]);
+  const sk=Object.keys(bySrc).sort((x,y)=>bySrc[y]-bySrc[x]), ph=perHour(inc);
   return `${wkSwitch()}<div class="top"><button class="btn small ghost" aria-label="${t('prevM')}" onclick="monOff--;render()">&lsaquo;</button><h1 style="font-size:20px">${esc(label)}</h1><button class="btn small ghost" ${monOff>=0?'disabled style="opacity:.3"':''} aria-label="${t('nextM')}" onclick="monOff++;render()">&rsaquo;</button></div>
-  <div class="card"><h2>${t('mEarned')}</h2><div class="big">${$(tot)}</div><div class="hint">${t('mDays',dk.length)}${dk.length?' · '+t('mAvg',$(tot/dk.length)):''}</div>${best?`<div class="hint">${t('mBest',nice(best),$(byDay[best]))}</div>`:''}</div>
-  ${sk.length?`<div class="card"><h2>${t('mBySource')}</h2>${sk.map(x=>`<div class="entry"><span>${esc(x)}</span><b>${$(bySrc[x])}</b></div>`).join('')}</div>`:''}
+  <div class="card"><h2>${t('mEarned')}</h2><div class="big">${$(tot)}</div><div class="hint">${t('mDays',dk.length)}${dk.length?' · '+t('mAvg',$(tot/dk.length)):''}</div>${best?`<div class="hint">${t('mBest',nice(best),$(byDay[best]))}</div>`:''}${ph?`<div class="hint"><b>${t('mPerHr',$(ph.rate),ph.hrs)}</b></div>`:''}</div>
+  ${sk.length?`<div class="card"><h2>${t('mBySource')}</h2>${sk.map(x=>{ const r=perHour(inc.filter(e=>e.source===x)); return `<div class="entry"><span>${esc(x)}${r?` <span class="muted">· ${t('hrsShort',r.hrs)}</span>`:''}</span><b>${$(bySrc[x])}${r?` <span class="green">${t('perHr',$(r.rate))}</span>`:''}</b></div>`; }).join('')}</div>`:''}
   <div class="card"><div class="entry"><span>${t('mSpent')}</span><b>${$(spent)}</b></div>${S.taxPct>0?`<div class="entry"><span>${t('mTaxes')}</span><b>${$(tax)}</b></div>`:''}</div>`;
 }
 function shareFile(name,blob,type){
@@ -411,10 +420,10 @@ function shareFile(name,blob,type){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500);
 }
 function exportCSV(){ const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"'; const rows=[];
-  S.income.forEach(e=>rows.push([e.date,'in',e.amount,e.source,'','']));
-  S.out.forEach(e=>rows.push([e.date,'out',e.amount,pileName(e.pile),e.tag||'',e.note||'']));
+  S.income.forEach(e=>rows.push([e.date,'in',e.amount,e.source,'','',e.hrs||'']));
+  S.out.forEach(e=>rows.push([e.date,'out',e.amount,pileName(e.pile),e.tag||'',e.note||'','']));
   rows.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0);
-  const csv=[['date','type','amount','source_or_pile','tag','note'],...rows].map(r=>r.map(q).join(',')).join('\n');
+  const csv=[['date','type','amount','source_or_pile','tag','note','hours'],...rows].map(r=>r.map(q).join(',')).join('\n');
   shareFile('gogo-'+todayKey()+'.csv',new Blob([csv],{type:'text/csv'}),'text/csv'); }
 function editEntry(kind,id){ editing={kind,id}; tab='history'; render(); scrollTo(0,0); }
 function addSource(){ const n=(prompt(t('srcPrompt'))||'').trim(); if(!n) return; if(!S.sources.includes(n)) S.sources.push(n); src=n; save(); render(); }
@@ -538,11 +547,11 @@ function viewToday(calc){
   ${questCard(k,day,target)}
   ${dueCard(calc,k)}
   <div class="card"><h2>${t('moneyin')}</h2>
-    <input id="inAmt" type="number" inputmode="decimal" step="0.01" placeholder="${t('amount')}" aria-label="${t('moneyin')}: ${t('amount')}">
+    ${S.mode==='daily'?`<div class="grid2" style="grid-template-columns:2fr 1fr"><input id="inAmt" type="number" inputmode="decimal" step="0.01" placeholder="${t('amount')}" aria-label="${t('moneyin')}: ${t('amount')}"><input id="inHrs" type="number" inputmode="decimal" step="0.25" min="0" max="24" placeholder="${t('hrsPh')}" aria-label="${t('hrsL')}"></div>`:`<input id="inAmt" type="number" inputmode="decimal" step="0.01" placeholder="${t('amount')}" aria-label="${t('moneyin')}: ${t('amount')}">`}
     <div class="quick">${[5,10,20,50,100].map(n=>`<button class="qbtn" onclick="bump(${n})">+${n}</button>`).join('')}<button class="qbtn" onclick="document.getElementById('inAmt').value=''">${t('clear')}</button></div>
     <div class="chips">${S.sources.map((x,i)=>`<span class="chip schip ${x===s0?'on':''}" data-i="${i}" onclick="pickSrc(${i})">${esc(x)}</span>`).join('')}<span class="chip" onclick="addSource()">+ ${t('srcAdd')}</span></div>
     <div class="grid2"><input id="inDate" type="date" value="${logDay()}" aria-label="${t('dateL')}"><button class="btn" onclick="addIncome()">${t('add')}</button></div>
-    ${inToday.length?`<div class="chips">${inToday.map(e=>`<span class="chip" onclick="editEntry('income','${e.id}')">${esc(e.source)} ${$(e.amount)} &#9998;</span>`).join('')}</div>`:''}</div>
+    ${inToday.length?`<div class="chips">${inToday.map(e=>`<span class="chip" onclick="editEntry('income','${e.id}')">${esc(e.source)} ${$(e.amount)}${e.hrs?' · '+t('perHr',$(e.amount/e.hrs)):''} &#9998;</span>`).join('')}</div>`:''}</div>
   <div class="card"><h2>${t('split')}</h2>
     ${S.taxPct>0?`<div class="pile"><span class="name">🧮 ${t('taxes')} ${S.taxPct}%</span><span class="amt">${$(day.tax||0)}</span><span class="meta"><span class="muted">${t('inpile',$(onHand(calc,'tax')))}</span></span></div>`:''}
     ${S.piles.map(p=>{ const sh=calc.short[p.id], sp=spentFrom(p.id,k,k); const m=[`<span class="muted">${t('inpile',$(onHand(calc,p.id)))}</span>`, sh>0.005?t(S.mode==='paycheck'?'fillingM':'filling',$(sh)):'', sp>0.005?`<span class="amber">${t('spentToday',$(sp))}</span>`:''].filter(Boolean).join('<br>'); const oh=onHand(calc,p.id), pc=(p.id===lastPile().id||!p.monthly)?null:Math.min(100,Math.max(0,oh/p.monthly*100)); return `<div class="pile"><span class="name">${pileIcon(p.name)} ${esc(p.name)}</span><span class="amt">+${$(day.alloc[p.id]||0)}</span>${pc!=null?`<div class="mini"><div style="width:${pc}%"></div></div>`:''}${m?`<span class="meta">${m}</span>`:''}</div>`; }).join('')}
@@ -658,7 +667,7 @@ function exportData(){ S.lastBackup=todayKey(); save(); shareFile('gogo-backup-'
 function cleanBackup(d){ const id=v=>String(v==null?'':v).replace(/[^\w-]/g,'')||uid(), num=v=>{ const x=+v; return isFinite(x)?x:0; }, okD=k=>/^\d{4}-\d{2}-\d{2}$/.test(k);
   const arr=v=>Array.isArray(v)?v:[];
   if(Array.isArray(d.piles)) d.piles=d.piles.filter(p=>p&&typeof p==='object').map(p=>({...p,id:id(p.id),name:String(p.name??'—'),...(p.monthly!=null?{monthly:num(p.monthly)}:{}),...(p.daily!=null?{daily:num(p.daily)}:{}),...(p.due!=null?{due:Math.max(0,Math.min(31,Math.round(num(p.due))))}:{})}));
-  d.income=arr(d.income).filter(e=>e&&okD(e.date)).map(e=>({...e,id:id(e.id),amount:r2(num(e.amount)),source:String(e.source??'Other')}));
+  d.income=arr(d.income).filter(e=>e&&okD(e.date)).map(e=>{ const o={...e,id:id(e.id),amount:r2(num(e.amount)),source:String(e.source??'Other')}; const h=num(e.hrs); if(h>0&&h<=24) o.hrs=Math.round(h*100)/100; else delete o.hrs; return o; });
   d.out=arr(d.out).filter(e=>e&&okD(e.date)).map(e=>({...e,id:id(e.id),amount:r2(num(e.amount)),pile:id(e.pile),note:String(e.note??''),tag:String(e.tag??''),debt:!!e.debt}));
   d.goals=arr(d.goals).filter(g=>g&&typeof g==='object').map(g=>({...g,id:id(g.id),name:String(g.name??'—'),target:r2(num(g.target)),saved:r2(num(g.saved))}));
   d.goalLog=arr(d.goalLog).filter(l=>l&&typeof l==='object').map(l=>({...l,id:id(l.id),goal:id(l.goal),amount:r2(num(l.amount))}));
@@ -672,7 +681,7 @@ function cleanBackup(d){ const id=v=>String(v==null?'':v).replace(/[^\w-]/g,'')|
   if(d.lang!=='es') d.lang='en'; return d; }
 function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||!Array.isArray(d.piles)) throw 0; cleanBackup(d); if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); ['piles','sources','goals','goalLog','income','out','off'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=structuredClone(DEFAULTS[k]); }); if(!S.piles.length) S.piles=structuredClone(DEFAULTS.piles); if(!Array.isArray(S.dayTargets)||S.dayTargets.length!==7) S.dayTargets=DEFAULTS.dayTargets.slice(); if(!S.debt||typeof S.debt!=='object') S.debt={name:'',owed:0}; S.plan=S.plan||{}; S.checks=S.checks||{}; editing=null; outTag=null; src=null; S.v=d.v||1; migrate(); save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); input.value=''; } // reset so the same file can be picked again
 
-const KEEP=['inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
+const KEEP=['inAmt','inHrs','edHrs','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
 function grab(){ const m={}; KEEP.forEach(id=>{ const e=document.getElementById(id); if(e) m[id]=e.type==='checkbox'?e.checked:e.value; }); document.querySelectorAll('[id^="g_"]').forEach(e=>m[e.id]=e.value); return m; }
 function restore(m){ for(const id in m){ const e=document.getElementById(id); if(!e) continue; if(e.type==='checkbox') e.checked=m[id]; else if(m[id]!=='') e.value=m[id]; } }
 let lastEd=null;
