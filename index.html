@@ -653,8 +653,10 @@ function importData(input){ const f=input.files[0]; if(!f) return; const r=new F
 const KEEP=['inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
 function grab(){ const m={}; KEEP.forEach(id=>{ const e=document.getElementById(id); if(e) m[id]=e.type==='checkbox'?e.checked:e.value; }); document.querySelectorAll('[id^="g_"]').forEach(e=>m[e.id]=e.value); return m; }
 function restore(m){ for(const id in m){ const e=document.getElementById(id); if(!e) continue; if(e.type==='checkbox') e.checked=m[id]; else if(m[id]!=='') e.value=m[id]; } }
+let lastEd=null;
 function render(){
-  const keep=grab(), y=window.scrollY;
+  const keep=grab(), y=window.scrollY, eid=editing?editing.id:null;
+  if(eid!==lastEd){ Object.keys(keep).forEach(k=>{ if(k.startsWith('ed')) delete keep[k]; }); lastEd=eid; } // a different entry opened: don't carry the old one's numbers into it
   const calc=computeAll();
   const views={today:viewToday,plan:viewPlan,week:c=>wkMode==='month'?viewMonth(c):viewWeek(c),history:viewLog,setup:viewSetup};
   document.documentElement.lang = S.lang; document.body.classList.toggle('dark', S.fx==='dark');

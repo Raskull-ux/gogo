@@ -73,6 +73,9 @@ async def main():
           undoGoal(S.goalLog[S.goalLog.length-1].id); return S.goals[0].saved===before; })()""")
         r['plan_delete_keeps_checks']= await pg.evaluate("""(()=>{ tab='plan'; planDow=parseKey(todayKey()).getDay(); render();
           const k=todayKey(); S.checks[k]=[1,3]; planDel(planDow,0); return JSON.stringify(S.checks[k].slice().sort())==='[0,2]'; })()""")
+        r['edit_switch_fresh_values']= await pg.evaluate("""(()=>{ tab='today'; render(); document.getElementById('inAmt').value='100'; addIncome(); document.getElementById('inAmt').value='40'; addIncome();
+          const n=S.income.length; tab='history'; editing={kind:'income',id:S.income[n-2].id}; render(); const a=document.getElementById('edAmt').value;
+          editing={kind:'income',id:S.income[n-1].id}; render(); const b=document.getElementById('edAmt').value; editing=null; tab='today'; render(); return a==='100'&&b==='40'; })()""")
         r['old_backup_restore_picked']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); const d={v:1,setupDone:true,piles:[{id:'p1',name:'Rent',daily:30},{id:'yours',name:'Yours',daily:0}],dayTargets:[100,100,100,100,100,100,0],income:[],out:[],off:[]};
           S=Object.assign(structuredClone(DEFAULTS),d); S.v=d.v||1; migrate(); const ok=S.picked===true&&S.v===3&&S.piles[0].monthly===912;
           S=JSON.parse(keep); save(); render(); return ok; })()""")
