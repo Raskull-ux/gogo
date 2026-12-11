@@ -62,6 +62,20 @@ async def main():
         r['nav_totals']= 'TOTALS' in (await pg.inner_text('nav')).upper()
         await pg.screenshot(path='/tmp/g.png')
         await pg.evaluate("tab='setup';render();scrollTo(0,0)"); await pg.wait_for_timeout(100); await pg.screenshot(path='/tmp/setup6.png')
+        # Dec 11 fixes: bad-date edit keeps debt, goal undo, plan delete keeps checks, old backup restore
+        r['bad_date_edit_keeps_debt']= await pg.evaluate("""(()=>{ S.debt={name:'Harry',owed:500}; tab='today'; render();
+          document.getElementById('outAmt').value='100'; document.getElementById('outDebt').checked=true; addOut();
+          const id=S.out[S.out.length-1].id; editing={kind:'out',id}; tab='history'; render();
+          document.getElementById('edAmt').value='150'; document.getElementById('edDate').value='2099-01-01'; saveEdit();
+          const ok=S.debt.owed===400; editing=null; tab='today'; render(); return ok; })()""")
+        r['goal_undo']= await pg.evaluate("""(()=>{ if(!S.goals.length) S.goals.push({id:'gx',name:'Test',target:100,saved:0}); tab='today'; render();
+          const g=S.goals[0], before=g.saved; document.getElementById('g_'+g.id).value='50'; putGoal(g.id);
+          undoGoal(S.goalLog[S.goalLog.length-1].id); return S.goals[0].saved===before; })()""")
+        r['plan_delete_keeps_checks']= await pg.evaluate("""(()=>{ tab='plan'; planDow=parseKey(todayKey()).getDay(); render();
+          const k=todayKey(); S.checks[k]=[1,3]; planDel(planDow,0); return JSON.stringify(S.checks[k].slice().sort())==='[0,2]'; })()""")
+        r['old_backup_restore_picked']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); const d={v:1,setupDone:true,piles:[{id:'p1',name:'Rent',daily:30},{id:'yours',name:'Yours',daily:0}],dayTargets:[100,100,100,100,100,100,0],income:[],out:[],off:[]};
+          S=Object.assign(structuredClone(DEFAULTS),d); S.v=d.v||1; migrate(); const ok=S.picked===true&&S.v===3&&S.piles[0].monthly===912;
+          S=JSON.parse(keep); save(); render(); return ok; })()""")
         await pg.evaluate("setLang('es');tab='today';render()")
         for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
         r['errors']=errs
