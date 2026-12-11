@@ -79,6 +79,17 @@ async def main():
         r['old_backup_restore_picked']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); const d={v:1,setupDone:true,piles:[{id:'p1',name:'Rent',daily:30},{id:'yours',name:'Yours',daily:0}],dayTargets:[100,100,100,100,100,100,0],income:[],out:[],off:[]};
           S=Object.assign(structuredClone(DEFAULTS),d); S.v=d.v||1; migrate(); const ok=S.picked===true&&S.v===3&&S.piles[0].monthly===912;
           S=JSON.parse(keep); save(); render(); return ok; })()""")
+        # Dec 11 second pass: unreadable data is kept, tappable chips work for keyboards/screen readers, restore cleans a backup
+        r['broken_storage_kept']= await pg.evaluate("""(()=>{ const keep=localStorage.getItem(KEY); localStorage.removeItem(KEY+'_broken'); localStorage.setItem(KEY,'{"piles":[bad');
+          load(); const ok=localStorage.getItem(KEY+'_broken')==='{"piles":[bad'; localStorage.setItem(KEY,keep); localStorage.removeItem(KEY+'_broken'); return ok; })()""")
+        r['chips_are_buttons']= await pg.evaluate("""(()=>{ tab='today'; render(); const c=document.querySelector('.schip');
+          return c.getAttribute('role')==='button' && c.tabIndex===0 && !!document.getElementById('inAmt').getAttribute('aria-label') && document.getElementById('toast').getAttribute('aria-live')==='polite'; })()""")
+        r['restore_cleans_backup']= await pg.evaluate("""new Promise(done=>{ const keep=JSON.stringify(S);
+          const d={v:3,setupDone:true,picked:true,piles:[{id:"p1');x('",name:'Rent',monthly:'900'},{id:'yours',name:'Spending money',monthly:0}],
+            income:[{id:'a',date:todayKey(),amount:'100',source:'X'},{id:'b',date:'nope',amount:5}],out:[],taxPct:'<b>',plan:{1:[['7:00','Gym'],'junk']}};
+          const inp={files:[new File([JSON.stringify(d)],'b.json')],value:'x'}; importData(inp);
+          setTimeout(()=>{ const ok=S.piles[0].id==='p1x'&&S.piles[0].monthly===900&&S.income.length===1&&S.income[0].amount===100&&S.taxPct===0&&S.plan[1].length===1&&inp.value==='';
+            S=JSON.parse(keep); save(); render(); done(ok); },300); })""")
         await pg.evaluate("setLang('es');tab='today';render()")
         for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
         r['errors']=errs
