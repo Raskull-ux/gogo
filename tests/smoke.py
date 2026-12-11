@@ -103,7 +103,8 @@ async def main():
         r['share_card_switch_keeps_page']= await pg.evaluate("""(()=>{ const sw=document.getElementById('shAmt'); sw.checked=true; sw.dispatchEvent(new Event('change'));
           const ok=document.getElementById('shAmt')===sw&&shareAmts===true&&cardBlob===null&&!document.querySelector('#cardBox img');
           sw.checked=false; sw.dispatchEvent(new Event('change')); return ok&&shareAmts===false; })()""")
-        r['share_card_both_languages']= await pg.evaluate("['shareCardT','showAmts','makeCard','shareCardB','cardWeek','cardStreak','cardStreak1','cardStart','cardLevel','cardDays','cardBills','cardBillsM','cardBadges','cardOf','cardEarned','cardFoot','cardFail'].every(k=>T.en[k]&&T.es[k])")
+        r['share_card_both_languages']= await pg.evaluate("['shareCardT','showAmts','makeCard','shareCardB','cardWeek','cardStreak','cardStreak1','cardStart','cardLevel','cardDays','cardBills','cardBillsM','cardBadges','cardOf','cardEarned','cardFoot','cardFail','cardAlt'].every(k=>T.en[k]&&T.es[k])")
+        r['share_card_switch_easy_to_tap']= await pg.evaluate("(()=>{ tab='week'; render(); const l=document.getElementById('shAmt').closest('label'); return parseInt(l.style.minHeight)>=44; })()")
         r['install_tip_both_languages']= await pg.evaluate("T.en.installTxt.includes('own copy') && T.es.installTxt.includes('propia copia')")
         await pg.evaluate("setLang('es');tab='today';render()")
         for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
