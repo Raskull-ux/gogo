@@ -9,7 +9,8 @@ self.addEventListener('fetch',e=>{
     // only keep good answers, so a 404 or an error page never replaces the saved app
     const net=fetch(r).then(res=>{ if(res.ok){ const copy=res.clone(); caches.open(C).then(c=>c.put(r,copy)); } return res; });
     const saved=await caches.match(r,{ignoreSearch:r.mode==='navigate'});
-    if(!saved) return net.catch(()=>caches.match('index.html').then(m=>m||Response.error()));
+    // offline with nothing saved: only a page visit gets the app; a missing picture or file just fails
+    if(!saved) return net.catch(()=>r.mode==='navigate' ? caches.match('index.html').then(m=>m||Response.error()) : Response.error());
     // weak signal (parking lot, basement): if the network hangs, open the saved copy after 4 seconds
     return Promise.race([net.catch(()=>saved), new Promise(ok=>setTimeout(()=>ok(saved),4000))]);
   })());
