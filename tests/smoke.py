@@ -71,6 +71,10 @@ async def main():
         r['goal_undo']= await pg.evaluate("""(()=>{ if(!S.goals.length) S.goals.push({id:'gx',name:'Test',target:100,saved:0}); tab='today'; render();
           const g=S.goals[0], before=g.saved; document.getElementById('g_'+g.id).value='50'; putGoal(g.id);
           undoGoal(S.goalLog[S.goalLog.length-1].id); return S.goals[0].saved===before; })()""")
+        r['fresh_start_piles_not_minus']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); const p=S.piles[0].id;
+          S.income=[{id:'f1',date:addDays(todayKey(),-20),amount:500,source:'X'}]; S.out=[{id:'f2',date:addDays(todayKey(),-19),amount:300,pile:p,note:'',tag:'',debt:false}];
+          S.startDate=todayKey(); const ok=r2(onHand(computeAll(),p))===0; S=JSON.parse(keep); save(); render(); return ok; })()""")
+        r['plan_times_24h_and_pm']= await pg.evaluate("JSON.stringify(minutesList([['15:00','a'],['17:30','b']]))==='[900,1050]' && JSON.stringify(minutesList([['3:00 pm','a'],['5:00 p. m.','b']]))==='[900,1020]' && JSON.stringify(minutesList([['7:00','a'],['12:00','b'],['1:00','c']]))==='[420,720,780]'")
         r['plan_delete_keeps_checks']= await pg.evaluate("""(()=>{ tab='plan'; planDow=parseKey(todayKey()).getDay(); render();
           const k=todayKey(); S.checks[k]=[1,3]; planDel(planDow,0); return JSON.stringify(S.checks[k].slice().sort())==='[0,2]'; })()""")
         r['edit_switch_fresh_values']= await pg.evaluate("""(()=>{ tab='today'; render(); document.getElementById('inAmt').value='100'; addIncome(); document.getElementById('inAmt').value='40'; addIncome();
