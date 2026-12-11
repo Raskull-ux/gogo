@@ -90,6 +90,7 @@ async def main():
           const inp={files:[new File([JSON.stringify(d)],'b.json')],value:'x'}; importData(inp);
           setTimeout(()=>{ const ok=S.piles[0].id==='p1x'&&S.piles[0].monthly===900&&S.income.length===1&&S.income[0].amount===100&&S.taxPct===0&&S.plan[1].length===1&&inp.value==='';
             S=JSON.parse(keep); save(); render(); done(ok); },300); })""")
+        r['install_tip_both_languages']= await pg.evaluate("T.en.installTxt.includes('own copy') && T.es.installTxt.includes('propia copia')")
         await pg.evaluate("setLang('es');tab='today';render()")
         for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
         r['errors']=errs
