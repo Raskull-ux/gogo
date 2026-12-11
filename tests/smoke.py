@@ -77,7 +77,7 @@ async def main():
           const n=S.income.length; tab='history'; editing={kind:'income',id:S.income[n-2].id}; render(); const a=document.getElementById('edAmt').value;
           editing={kind:'income',id:S.income[n-1].id}; render(); const b=document.getElementById('edAmt').value; editing=null; tab='today'; render(); return a==='100'&&b==='40'; })()""")
         r['old_backup_restore_picked']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); const d={v:1,setupDone:true,piles:[{id:'p1',name:'Rent',daily:30},{id:'yours',name:'Yours',daily:0}],dayTargets:[100,100,100,100,100,100,0],income:[],out:[],off:[]};
-          S=Object.assign(structuredClone(DEFAULTS),d); S.v=d.v||1; migrate(); const ok=S.picked===true&&S.v===3&&S.piles[0].monthly===912;
+          S=Object.assign(structuredClone(DEFAULTS),d); S.v=d.v||1; migrate(); const ok=S.picked===true&&S.v===4&&S.piles[0].monthly===912;
           S=JSON.parse(keep); save(); render(); return ok; })()""")
         # Dec 11 second pass: unreadable data is kept, tappable chips work for keyboards/screen readers, restore cleans a backup
         r['broken_storage_kept']= await pg.evaluate("""(()=>{ const keep=localStorage.getItem(KEY); localStorage.removeItem(KEY+'_broken'); localStorage.setItem(KEY,'{"piles":[bad');
@@ -91,6 +91,19 @@ async def main():
           setTimeout(()=>{ const ok=S.piles[0].id==='p1x'&&S.piles[0].monthly===900&&S.income.length===1&&S.income[0].amount===100&&S.taxPct===0&&S.plan[1].length===1&&inp.value==='';
             S=JSON.parse(keep); save(); render(); done(ok); },300); })""")
         r['install_tip_both_languages']= await pg.evaluate("T.en.installTxt.includes('own copy') && T.es.installTxt.includes('propia copia')")
+        r['hours_give_per_hour_by_app']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); S.mode='daily'; S.income=[]; tab='today'; render();
+          const add=(amt,h,i)=>{ document.getElementById('inAmt').value=amt; document.getElementById('inHrs').value=h; pickSrc(i); addIncome(); };
+          add('120','5',0); add('60','',1); add('30','1.5',1);
+          const a=S.income[0].hrs===5 && !('hrs' in S.income[1]) && S.income[2].hrs===1.5 && document.getElementById('inHrs').value==='';
+          const today=document.getElementById('app').textContent.includes('$24.00/hr');
+          tab='week'; wkMode='month'; monOff=0; render(); const m=document.getElementById('app').textContent;
+          const b=m.includes('Per hour: $23.08 (6.5 hours logged)') && m.includes('$20.00/hr');
+          tab='today'; render(); document.getElementById('inAmt').value='10'; document.getElementById('inHrs').value='30'; addIncome(); const refused=S.income.length===3;
+          S=JSON.parse(keep); save(); tab='today'; render(); return a&&today&&b&&refused; })()""")
+        r['hours_edit_and_restore']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); S.income=[{id:'h1',date:todayKey(),amount:100,source:'DoorDash',hrs:4}];
+          editing={kind:'income',id:'h1'}; tab='history'; render(); document.getElementById('edHrs').value=''; saveEdit(); const cleared=!('hrs' in S.income[0]);
+          const d=cleanBackup({piles:S.piles,income:[{id:'a',date:todayKey(),amount:5,hrs:'2.5'},{id:'b',date:todayKey(),amount:5,hrs:'99'}]});
+          const ok=cleared && d.income[0].hrs===2.5 && !('hrs' in d.income[1]); S=JSON.parse(keep); save(); editing=null; tab='today'; render(); return ok; })()""")
         await pg.evaluate("setLang('es');tab='today';render()")
         for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
         r['errors']=errs
