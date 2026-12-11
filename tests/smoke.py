@@ -62,6 +62,35 @@ async def main():
         r['nav_totals']= 'TOTALS' in (await pg.inner_text('nav')).upper()
         await pg.screenshot(path='/tmp/g.png')
         await pg.evaluate("tab='setup';render();scrollTo(0,0)"); await pg.wait_for_timeout(100); await pg.screenshot(path='/tmp/setup6.png')
+        # Dec 11 fixes: bad-date edit keeps debt, goal undo, plan delete keeps checks, old backup restore
+        r['bad_date_edit_keeps_debt']= await pg.evaluate("""(()=>{ S.debt={name:'Harry',owed:500}; tab='today'; render();
+          document.getElementById('outAmt').value='100'; document.getElementById('outDebt').checked=true; addOut();
+          const id=S.out[S.out.length-1].id; editing={kind:'out',id}; tab='history'; render();
+          document.getElementById('edAmt').value='150'; document.getElementById('edDate').value='2099-01-01'; saveEdit();
+          const ok=S.debt.owed===400; editing=null; tab='today'; render(); return ok; })()""")
+        r['goal_undo']= await pg.evaluate("""(()=>{ if(!S.goals.length) S.goals.push({id:'gx',name:'Test',target:100,saved:0}); tab='today'; render();
+          const g=S.goals[0], before=g.saved; document.getElementById('g_'+g.id).value='50'; putGoal(g.id);
+          undoGoal(S.goalLog[S.goalLog.length-1].id); return S.goals[0].saved===before; })()""")
+        r['plan_delete_keeps_checks']= await pg.evaluate("""(()=>{ tab='plan'; planDow=parseKey(todayKey()).getDay(); render();
+          const k=todayKey(); S.checks[k]=[1,3]; planDel(planDow,0); return JSON.stringify(S.checks[k].slice().sort())==='[0,2]'; })()""")
+        r['edit_switch_fresh_values']= await pg.evaluate("""(()=>{ tab='today'; render(); document.getElementById('inAmt').value='100'; addIncome(); document.getElementById('inAmt').value='40'; addIncome();
+          const n=S.income.length; tab='history'; editing={kind:'income',id:S.income[n-2].id}; render(); const a=document.getElementById('edAmt').value;
+          editing={kind:'income',id:S.income[n-1].id}; render(); const b=document.getElementById('edAmt').value; editing=null; tab='today'; render(); return a==='100'&&b==='40'; })()""")
+        r['old_backup_restore_picked']= await pg.evaluate("""(()=>{ const keep=JSON.stringify(S); const d={v:1,setupDone:true,piles:[{id:'p1',name:'Rent',daily:30},{id:'yours',name:'Yours',daily:0}],dayTargets:[100,100,100,100,100,100,0],income:[],out:[],off:[]};
+          S=Object.assign(structuredClone(DEFAULTS),d); S.v=d.v||1; migrate(); const ok=S.picked===true&&S.v===3&&S.piles[0].monthly===912;
+          S=JSON.parse(keep); save(); render(); return ok; })()""")
+        # Dec 11 second pass: unreadable data is kept, tappable chips work for keyboards/screen readers, restore cleans a backup
+        r['broken_storage_kept']= await pg.evaluate("""(()=>{ const keep=localStorage.getItem(KEY); localStorage.removeItem(KEY+'_broken'); localStorage.setItem(KEY,'{"piles":[bad');
+          load(); const ok=localStorage.getItem(KEY+'_broken')==='{"piles":[bad'; localStorage.setItem(KEY,keep); localStorage.removeItem(KEY+'_broken'); return ok; })()""")
+        r['chips_are_buttons']= await pg.evaluate("""(()=>{ tab='today'; render(); const c=document.querySelector('.schip');
+          return c.getAttribute('role')==='button' && c.tabIndex===0 && !!document.getElementById('inAmt').getAttribute('aria-label') && document.getElementById('toast').getAttribute('aria-live')==='polite'; })()""")
+        r['restore_cleans_backup']= await pg.evaluate("""new Promise(done=>{ const keep=JSON.stringify(S);
+          const d={v:3,setupDone:true,picked:true,piles:[{id:"p1');x('",name:'Rent',monthly:'900'},{id:'yours',name:'Spending money',monthly:0}],
+            income:[{id:'a',date:todayKey(),amount:'100',source:'X'},{id:'b',date:'nope',amount:5}],out:[],taxPct:'<b>',plan:{1:[['7:00','Gym'],'junk']}};
+          const inp={files:[new File([JSON.stringify(d)],'b.json')],value:'x'}; importData(inp);
+          setTimeout(()=>{ const ok=S.piles[0].id==='p1x'&&S.piles[0].monthly===900&&S.income.length===1&&S.income[0].amount===100&&S.taxPct===0&&S.plan[1].length===1&&inp.value==='';
+            S=JSON.parse(keep); save(); render(); done(ok); },300); })""")
+        r['install_tip_both_languages']= await pg.evaluate("T.en.installTxt.includes('own copy') && T.es.installTxt.includes('propia copia')")
         await pg.evaluate("setLang('es');tab='today';render()")
         for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
         r['errors']=errs
